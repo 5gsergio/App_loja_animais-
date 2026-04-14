@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Lar dos Animais • Pet Shop Online</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Poppins', system-ui, -apple-system, 'Roboto', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f9e7b3 0%, #f5cba0 35%, #f0bc8c 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem 1rem;
+        }
+
+        /* Container principal com vidro fosco */
+        .main-container {
+            max-width: 1400px;
+            width: 100%;
+            background: rgba(255, 248, 235, 0.96);
+            backdrop-filter: blur(2px);
+            border-radius: 2.5rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25), 0 4px 12px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        /* HEADER temático */
+        .pet-header {
+            background: linear-gradient(105deg, #c17b4b, #a55d34, #e0965e);
+            padding: 1.8rem 2rem;
+            text-align: center;
+            color: white;
+            border-bottom: 4px solid #ffdd99;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .pet-header::before {
+            content: "🐾🐕🐈";
+            font-size: 5rem;
+            position: absolute;
+            bottom: -15px;
+            right: 20px;
+            opacity: 0.15;
+            pointer-events: none;
+        }
+
+        .pet-header h1 {
+            font-size: 2.5rem;
+            letter-spacing: -0.5px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .pet-header h1::before {
+            content: "🐶";
+            font-size: 2.2rem;
+        }
+
+        .pet-header h1::after {
+            content: "🐱";
+            font-size: 2.2rem;
+        }
+
+        .pet-header p {
+            font-size: 1.05rem;
+            opacity: 0.95;
+            margin-top: 10px;
+            font-weight: 500;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        }
+
+        /* Layout 2 colunas: vitrine + carrinho */
+        .shop-dashboard {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2rem;
+            padding: 2rem;
+        }
+
+        .vitrine {
+            flex: 2.5;
+            min-width: 260px;
+        }
+
+        .carrinho-sidebar {
+            flex: 1.2;
+            min-width: 280px;
+        }
+
+        /* Título da vitrine */
+        .vitrine-title {
+            font-size: 1.7rem;
+            font-weight: 700;
+            color: #7b3f1a;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-left: 6px solid #e0893a;
+            padding-left: 18px;
+        }
+
+        /* Grid de produtos (cards) */
+        .produtos-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 1.8rem;
+        }
+
+        .card-pet {
+            background: white;
+            border-radius: 2rem;
+            overflow: hidden;
+            box-shadow: 0 12px 25px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+            border: 1px solid rgba(224, 137, 58, 0.2);
+        }
+
+        .card-pet:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 22px 35px rgba(0, 0, 0, 0.15);
+            border-color: #e0893a;
+        }
+
+        .img-pet {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            background: #fbead5;
+            transition: transform 0.4s;
+        }
+
+        .card-pet:hover .img-pet {
+            transform: scale(1.02);
+        }
+
+        .info-pet {
+            padding: 1.2rem 1rem 1.3rem;
+        }
+
+        .info-pet h4 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #5a2e12;
+            margin-bottom: 6px;
+        }
+
+        .desc-pet {
+            font-size: 0.8rem;
+            color: #a57148;
+            margin-bottom: 12px;
+            line-height: 1.3;
+        }
+
+        .preco-pet {
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: #c2571a;
+            margin: 8px 0;
+        }
+
+        .btn-comprar-pet {
+            background: linear-gradient(100deg, #f4a261, #e76f51);
+            border: none;
+            color: white;
+            font-weight: bold;
+            padding: 12px 0;
+            border-radius: 60px;
+            width: 100%;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 8px;
+        }
+
+        .btn-comprar-pet:hover {
+            background: linear-gradient(100deg, #e8914c, #dc5a32);
+            transform: scale(0.98);
+            box-shadow: 0 4px 12px rgba(231, 111, 81, 0.4);
+        }
+
+        /* Carrinho estilizado */
+        .cart-card-pet {
+            background: #fffef7;
+            border-radius: 1.8rem;
+            padding: 1.5rem;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.08);
+            position: sticky;
+            top: 20px;
+            border: 1px solid #f5d5b5;
+        }
+
+        .cart-header-pet {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #7b3f1a;
+            border-bottom: 2px dashed #f0cba5;
+            padding-bottom: 14px;
+            margin-bottom: 18px;
+        }
+
+        .cart-items-pet {
+            max-height: 380px;
+            overflow-y: auto;
+            margin-bottom: 20px;
+            padding-right: 5px;
+        }
+
+        .cart-item-pet {
+            background: #fff7ef;
+            margin-bottom: 12px;
+            padding: 12px;
+            border-radius: 1.2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 5px solid #e76f51;
+            transition: 0.1s;
+        }
+
+        .cart-item-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .cart-item-name {
+            font-weight: 700;
+            color: #4e2d14;
+        }
+
+        .cart-item-price {
+            font-size: 0.85rem;
+            color: #c2571a;
+            font-weight: 500;
+        }
+
+        .btn-remove-item {
+            background: none;
+            border: none;
+            font-size: 1.2rem;
+            cursor: pointer;
+            color: #bc6c3b;
+            padding: 4px 8px;
+            border-radius: 30px;
+            width: auto;
+            transition: 0.2s;
+        }
+
+        .btn-remove-item:hover {
+            background: #ffe0cc;
+            color: #c0392b;
+        }
+
+        .cart-total {
+            margin-top: 16px;
+            padding-top: 12px;
+            border-top: 2px solid #f0cfb0;
+            font-weight: 800;
+            display: flex;
+            justify-content: space-between;
+            font-size: 1.2rem;
+            color: #7b3f1a;
+        }
+
+        /* Botão Finalizar Pedido - DESTAQUE */
+        .btn-finalizar-pet {
+            background: linear-gradient(135deg, #25D366, #128C7E);
+            width: 100%;
+            padding: 16px;
+            border-radius: 60px;
+            font-weight: bold;
+            font-size: 1.1rem;
+            border: none;
+            color: white;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 20px;
+            box-shadow: 0 6px 14px rgba(37, 211, 102, 0.3);
+        }
+
+        .btn-finalizar-pet:hover {
+            background: linear-gradient(135deg, #1da15b, #0e6b61);
+            transform: scale(0.98);
+            box-shadow: 0 4px 10px rgba(37, 211, 102, 0.4);
+        }
+
+        .cart-empty-pet {
+            text-align: center;
+            color: #b68b60;
+            padding: 30px 10px;
+            font-style: italic;
+        }
+
+        /* Rodapé com relógio */
+        .footer-clock-pet {
+            background: #3e2a1f;
+            color: #fce6cf;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            border-top: 2px solid #e0893a;
+            font-size: 0.9rem;
+        }
+
+        .footer-text-pet {
+            display: flex;
+            gap: 24px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .clock-box-pet {
+            background: #1f140c;
+            backdrop-filter: blur(4px);
+            padding: 8px 22px;
+            border-radius: 60px;
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            font-size: 1.2rem;
+            letter-spacing: 2px;
+            color: #ffdaaa;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.3), 0 2px 6px rgba(0,0,0,0.2);
+        }
+
+        @media (max-width: 760px) {
+            .shop-dashboard {
+                padding: 1.2rem;
+            }
+            .pet-header h1 {
+                font-size: 1.8rem;
+            }
+            .clock-box-pet {
+                font-size: 0.9rem;
+                padding: 5px 14px;
+            }
+            .footer-clock-pet {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+
+        .badge-pet {
+            background: #f4a261;
+            color: white;
+            font-size: 0.7rem;
+            border-radius: 30px;
+            padding: 3px 10px;
+            display: inline-block;
+            margin-bottom: 8px;
+        }
+
+        .scroll-cart::-webkit-scrollbar {
+            width: 5px;
+        }
+        .scroll-cart::-webkit-scrollbar-track {
+            background: #f0ddcd;
+            border-radius: 10px;
+        }
+        .scroll-cart::-webkit-scrollbar-thumb {
+            background: #e0893a;
+            border-radius: 10px;
+        }
+
+        /* Animação de feedback */
+        @keyframes fadeSlide {
+            0% { opacity: 0; transform: translateX(-50%) translateY(20px); }
+            15% { opacity: 1; transform: translateX(-50%) translateY(0); }
+            85% { opacity: 1; transform: translateX(-50%) translateY(0); }
+            100% { opacity: 0; transform: translateX(-50%) translateY(-10px); }
+        }
+        .toast-feedback {
+            animation: fadeSlide 2s ease forwards;
+        }
+    </style>
+</head>
+<body>
+
+<div class="main-container">
+    <header class="pet-header">
+        <h1>🐾 Lar dos Animais 🐾</h1>
+        <p>❤️ Amor, cuidado e petiscos especiais para seu melhor amigo ❤️</p>
+    </header>
+
+    <div class="shop-dashboard">
+        <!-- VITRINE DE PRODUTOS (e-commerce) -->
+        <div class="vitrine">
+            <div class="vitrine-title">
+                🐕 Produtos que eles amam
+                <span style="font-size: 0.8rem; background:#f3d5b5; padding:4px 12px; border-radius: 40px;">🐈 + de 8 itens</span>
+            </div>
+            <div id="listaProdutos" class="produtos-grid">
+                <!-- Cards dinâmicos via JS -->
+            </div>
+        </div>
+
+        <!-- CARRINHO LATERAL -->
+        <div class="carrinho-sidebar">
+            <div class="cart-card-pet">
+                <div class="cart-header-pet">
+                    🛒 Meu Carrinho
+                    <span id="contadorCarrinho" style="background:#e0893a20; padding: 4px 12px; border-radius: 40px; font-size:0.8rem;">0</span>
+                </div>
+                <div id="carrinho" class="cart-items-pet scroll-cart">
+                    <div class="cart-empty-pet">🧡 Seu carrinho está vazio.<br>Adicione produtos fofos!</div>
+                </div>
+                <!-- BOTÃO FINALIZAR PEDIDO - CLICAR VAI DIRETO PARA O WHATSAPP COM OS ITENS -->
+                <button class="btn-finalizar-pet" id="btnFinalizarPedido">
+                    📲 Finalizar Pedido • WhatsApp
+                </button>
+                <p style="font-size: 0.7rem; text-align: center; margin-top: 12px; color: #b6865d;">🐶 Ao clicar, você será redirecionado ao WhatsApp com seu pedido pronto</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- RODAPÉ COM RELÓGIO FUNCIONAL -->
+    <div class="footer-clock-pet">
+        <div class="footer-text-pet">
+            <span>🐕 Lar dos Animais • Pet Shop Online</span>
+            <span>📞 Atendimento: (21) 97647-5824</span>
+            <span>🐾 Rua dos Bichinhos, 123</span>
+        </div>
+        <div class="clock-box-pet" id="relogioDigitalPet">
+            --:--:--
+        </div>
+    </div>
+</div>
+
+<script>
+    // ========== CATÁLOGO DE PRODUTOS (vitrine estática) ==========
+    const catalogoProdutos = [
+        {
+            id: 1,
+            nome: "Ração Premium para Cães",
+            descricao: "Frango e arroz, 10kg – energia e saúde",
+            preco: 89.90,
+            imagem: "https://placehold.co/400x300/FDE9D4/b3591c?text=🍖+Ração+Premium",
+            badge: "Mais Vendido"
+        },
+        {
+            id: 2,
+            nome: "Brinquedo Pelúcia Squeak",
+            descricao: "Som apitador, resistente e macio",
+            preco: 29.90,
+            imagem: "https://placehold.co/400x300/FDE2C4/e07a3a?text=🧸+Pelúcia+Pet",
+            badge: "Divertido"
+        },
+        {
+            id: 3,
+            nome: "Coleira Antipulgas Natural",
+            descricao: "Proteção por 4 meses, confortável",
+            preco: 44.90,
+            imagem: "https://placehold.co/400x300/FFF0E0/d4692c?text=🔘+Coleira+Proteção",
+            badge: "Oferta"
+        },
+        {
+            id: 4,
+            nome: "Petisco Saudável Osso",
+            descricao: "Biscoitos de frango, 300g – sem corantes",
+            preco: 18.90,
+            imagem: "https://placehold.co/400x300/F9EADB/bf6a2e?text=🦴+Petisco+Natural",
+            badge: "Super Sabor"
+        },
+        {
+            id: 5,
+            nome: "Cama Redonda Acolchoada",
+            descricao: "Tamanho G, antialérgica e lavável",
+            preco: 129.90,
+            imagem: "https://placehold.co/400x300/FEE6D0/d4682c?text=🛏️+Cama+Pet",
+            badge: "Conforto Total"
+        },
+        {
+            id: 6,
+            nome: "Tapete Higiênico Reutilizável",
+            descricao: "Econômico, 60x60cm, absorve odores",
+            preco: 39.90,
+            imagem: "https://placehold.co/400x300/F8E2CD/c25d25?text=🧻+Tapete+Higiênico",
+            badge: "Prático"
+        },
+        {
+            id: 7,
+            nome: "Shampoo Antialérgico",
+            descricao: "Hipoalergênico, pH neutro, 500ml",
+            preco: 27.90,
+            imagem: "https://placehold.co/400x300/FCDDBD/c1561f?text=🧴+Shampoo+Pet",
+            badge: "Cuidado"
+        },
+        {
+            id: 8,
+            nome: "Guia Extensível 5m",
+            descricao: "Cores variadas, pega macia, até 25kg",
+            preco: 54.90,
+            imagem: "https://placehold.co/400x300/F7E1CA/b35d2a?text=🦮+Guia+Retrátil",
+            badge: "Passeio"
+        }
+    ];
+
+    // Carrinho de compras: array de objetos { id, nome, preco, quantidade }
+    let carrinho = [];
+
+    // ========== RELÓGIO FUNCIONAL ==========
+    function iniciarRelogio() {
+        const relogioElement = document.getElementById('relogioDigitalPet');
+        if (!relogioElement) return;
+        function atualizar() {
+            const agora = new Date();
+            const horas = String(agora.getHours()).padStart(2, '0');
+            const minutos = String(agora.getMinutes()).padStart(2, '0');
+            const segundos = String(agora.getSeconds()).padStart(2, '0');
+            relogioElement.innerText = `${horas}:${minutos}:${segundos}`;
+        }
+        atualizar();
+        setInterval(atualizar, 1000);
+    }
+
+    // ========== RENDERIZAR VITRINE ==========
+    function renderizarVitrine() {
+        const container = document.getElementById('listaProdutos');
+        if (!container) return;
+        container.innerHTML = '';
+        catalogoProdutos.forEach(produto => {
+            const card = document.createElement('div');
+            card.className = 'card-pet';
+            card.innerHTML = `
+                <img class="img-pet" src="${produto.imagem}" alt="${produto.nome}" 
+                     onerror="this.src='https://placehold.co/400x300/f0cba5/a55d34?text=🐾+Lar+dos+Animais'">
+                <div class="info-pet">
+                    <span class="badge-pet">⭐ ${produto.badge}</span>
+                    <h4>${escapeHtml(produto.nome)}</h4>
+                    <div class="desc-pet">${escapeHtml(produto.descricao)}</div>
+                    <div class="preco-pet">R$ ${produto.preco.toFixed(2)}</div>
+                    <button class="btn-comprar-pet" data-id="${produto.id}">
+                        🛒 Adicionar ao carrinho
+                    </button>
+                </div>
+            `;
+            container.appendChild(card);
+        });
+
+        // Adicionar eventos aos botões "Adicionar ao carrinho"
+        document.querySelectorAll('.btn-comprar-pet').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const produtoId = parseInt(btn.getAttribute('data-id'));
+                adicionarAoCarrinho(produtoId);
+            });
+        });
+    }
+
+    function escapeHtml(str) {
+        if (!str) return '';
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+
+    // Adicionar ao carrinho (gerencia quantidade)
+    function adicionarAoCarrinho(produtoId) {
+        const produto = catalogoProdutos.find(p => p.id === produtoId);
+        if (!produto) return;
+
+        const itemExistente = carrinho.find(item => item.id === produtoId);
+        if (itemExistente) {
+            itemExistente.quantidade += 1;
+        } else {
+            carrinho.push({
+                id: produto.id,
+                nome: produto.nome,
+                preco: produto.preco,
+                quantidade: 1
+            });
+        }
+        atualizarCarrinhoUI();
+        exibirFeedback(`✅ ${produto.nome} adicionado!`);
+    }
+
+    function exibirFeedback(mensagem) {
+        const feedbackDiv = document.createElement('div');
+        feedbackDiv.innerText = mensagem;
+        feedbackDiv.style.position = 'fixed';
+        feedbackDiv.style.bottom = '30px';
+        feedbackDiv.style.left = '50%';
+        feedbackDiv.style.transform = 'translateX(-50%)';
+        feedbackDiv.style.backgroundColor = '#2b7a3e';
+        feedbackDiv.style.color = 'white';
+        feedbackDiv.style.padding = '12px 24px';
+        feedbackDiv.style.borderRadius = '50px';
+        feedbackDiv.style.fontWeight = 'bold';
+        feedbackDiv.style.zIndex = '1000';
+        feedbackDiv.style.boxShadow = '0 5px 15px rgba(0,0,0,0.2)';
+        feedbackDiv.style.fontSize = '0.95rem';
+        feedbackDiv.style.pointerEvents = 'none';
+        feedbackDiv.className = 'toast-feedback';
+        document.body.appendChild(feedbackDiv);
+        setTimeout(() => {
+            feedbackDiv.remove();
+        }, 2000);
+    }
+
+    // Remover item (um ou todos)
+    function removerItemCarrinho(index, removerTudo = false) {
+        if (index >= 0 && index < carrinho.length) {
+            if (removerTudo || carrinho[index].quantidade === 1) {
+                carrinho.splice(index, 1);
+            } else {
+                carrinho[index].quantidade -= 1;
+            }
+            atualizarCarrinhoUI();
+        }
+    }
+
+    // Atualizar interface do carrinho e contador
+    function atualizarCarrinhoUI() {
+        const carrinhoDiv = document.getElementById('carrinho');
+        const contadorSpan = document.getElementById('contadorCarrinho');
+        if (!carrinhoDiv) return;
+
+        if (carrinho.length === 0) {
+            carrinhoDiv.innerHTML = `<div class="cart-empty-pet">🧡 Seu carrinho está vazio.<br>Adicione produtos fofos!</div>`;
+            if (contadorSpan) contadorSpan.innerText = "0";
+            return;
+        }
+
+        carrinhoDiv.innerHTML = '';
+        let totalItens = 0;
+        let somaTotal = 0;
+
+        carrinho.forEach((item, idx) => {
+            totalItens += item.quantidade;
+            const subtotalItem = item.preco * item.quantidade;
+            somaTotal += subtotalItem;
+
+            const itemDiv = document.createElement('div');
+            itemDiv.className = 'cart-item-pet';
+            itemDiv.innerHTML = `
+                <div class="cart-item-info">
+                    <span class="cart-item-name">${escapeHtml(item.nome)} ${item.quantidade > 1 ? `(x${item.quantidade})` : ''}</span>
+                    <span class="cart-item-price">R$ ${item.preco.toFixed(2)} <span style="font-size:0.7rem;">cada</span></span>
+                    <span style="font-size:0.7rem; color:#c2672e;">subtotal: R$ ${subtotalItem.toFixed(2)}</span>
+                </div>
+                <div style="display: flex; gap: 5px;">
+                    <button class="btn-remove-item" data-remove="${idx}" data-full="0" title="Remover um">➖</button>
+                    <button class="btn-remove-item" data-remove="${idx}" data-full="1" title="Remover tudo">🗑️</button>
+                </div>
+            `;
+            carrinhoDiv.appendChild(itemDiv);
+        });
+
+        // Adicionar totalizador
+        const totalDiv = document.createElement('div');
+        totalDiv.className = 'cart-total';
+        totalDiv.innerHTML = `<span>💰 TOTAL:</span> <span style="font-size:1.3rem;">R$ ${somaTotal.toFixed(2)}</span>`;
+        carrinhoDiv.appendChild(totalDiv);
+
+        if (contadorSpan) contadorSpan.innerText = totalItens;
+
+        // Eventos dos botões de remover
+        document.querySelectorAll('.btn-remove-item').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const idx = parseInt(btn.getAttribute('data-remove'));
+                const removerTodos = btn.getAttribute('data-full') === '1';
+                removerItemCarrinho(idx, removerTodos);
+            });
+        });
+    }
+
+    // ========== FUNÇÃO PRINCIPAL: FINALIZAR PEDIDO (VAI DIRETO PARA O WHATSAPP) ==========
+    // SEM a frase "Responda esta mensagem para confirmar o pedido"
+    function finalizarPedidoWhatsApp() {
+        if (carrinho.length === 0) {
+            exibirFeedback("❌ Seu carrinho está vazio! Adicione produtos para finalizar.");
+            return;
+        }
+
+        // Construir mensagem formatada para WhatsApp (sem a frase solicitada)
+        let mensagem = "🐾 *LAR DOS ANIMAIS - PEDIDO* 🐾\n\n";
+        mensagem += "✨ *Itens do carrinho:* ✨\n";
+        let totalPedido = 0;
+        let quantidadeTotal = 0;
+
+        carrinho.forEach((item, i) => {
+            const subtotal = item.preco * item.quantidade;
+            totalPedido += subtotal;
+            quantidadeTotal += item.quantidade;
+            mensagem += `${i+1}️⃣ *${item.nome}* - ${item.quantidade} un(s) × R$ ${item.preco.toFixed(2)} = R$ ${subtotal.toFixed(2)}\n`;
+        });
+
+        mensagem += `\n📦 *Quantidade total de itens:* ${quantidadeTotal}\n`;
+        mensagem += `💵 *Valor total do pedido:* R$ ${totalPedido.toFixed(2)}\n`;
+        mensagem += `🐕 *Forma de entrega:* a combinar (WhatsApp)\n`;
+        mensagem += `\n🧡 Obrigado por escolher o Lar dos Animais! 🧡\n`;
+        const dataHora = new Date().toLocaleString('pt-BR');
+        mensagem += `🕒 Pedido gerado em: ${dataHora}`;
+        
+        // NOTA: A frase "🔹 Responda esta mensagem para confirmar o pedido." foi REMOVIDA conforme solicitado.
+
+        // Número do WhatsApp da loja (fixo conforme solicitado)
+        const numeroWhats = "5521976475824";
+        // Criar URL para abrir diretamente no WhatsApp (web ou app)
+        const url = `https://wa.me/${numeroWhats}?text=${encodeURIComponent(mensagem)}`;
+        
+        // Abrir em nova aba (no mobile irá perguntar se quer abrir no app)
+        window.open(url, '_blank');
+        
+        // Feedback visual de sucesso
+        exibirFeedback("📲 Redirecionando para o WhatsApp com seu pedido...");
+    }
+
+    // Inicialização da página
+    function init() {
+        renderizarVitrine();
+        iniciarRelogio();
+        atualizarCarrinhoUI();
+        
+        // Vincular o botão "Finalizar Pedido" à função que envia direto para o WhatsApp
+        const btnFinalizar = document.getElementById('btnFinalizarPedido');
+        if (btnFinalizar) {
+            // Remove qualquer evento anterior e adiciona o novo
+            btnFinalizar.removeEventListener('click', finalizarPedidoWhatsApp);
+            btnFinalizar.addEventListener('click', finalizarPedidoWhatsApp);
+        }
+    }
+
+    // Expor funções globais apenas para garantir compatibilidade
+    window.adicionarAoCarrinho = adicionarAoCarrinho;
+    window.removerItemCarrinho = removerItemCarrinho;
+    window.finalizarPedidoWhatsApp = finalizarPedidoWhatsApp;
+
+    init();
+</script>
+</body>
+</html>
